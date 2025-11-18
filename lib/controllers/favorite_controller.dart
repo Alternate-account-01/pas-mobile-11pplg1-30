@@ -1,34 +1,44 @@
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
+import 'package:pas_mobile_11_pplg_1_30/database/database_helper.dart';
 
-class FavoriteController {
-  var bookmarks = [].obs;
+class FavoriteController extends GetxController {
+  var favorites = <Map<String, dynamic>>[].obs;
+  final _db = DBHelper();
 
-  Future<void> addBookmark(Map<String, dynamic> product) async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedBookmarks = prefs.getStringList('bookmarks') ?? [];
-
-    savedBookmarks.add(json.encode(product));
-    await prefs.setStringList('bookmarks', savedBookmarks);
-
-    bookmarks.value = savedBookmarks.map((e) => json.decode(e)).toList();
+  @override
+  void onInit() {
+    super.onInit();
+    loadFavorites();
   }
 
-  Future<void> removeBookmark(Map<String, dynamic> product) async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedBookmarks = prefs.getStringList('bookmarks') ?? [];
-
-    savedBookmarks.remove(json.encode(product));
-    await prefs.setStringList('bookmarks', savedBookmarks);
-
-    bookmarks.value = savedBookmarks.map((e) => json.decode(e)).toList();
+  Future<void> loadFavorites() async {
+    final data = await _db.getBookmarks();
+    favorites.assignAll(data);
   }
 
-  Future<void> loadBookmarks() async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedBookmarks = prefs.getStringList('bookmarks') ?? [];
+  bool isFavorite(int id) {
+    return favorites.any((fav) => fav["id"] == id);
+  }
 
-    bookmarks.value = savedBookmarks.map((e) => json.decode(e)).toList();
+  Future<void> toggleFavorite(Map<String, dynamic> item) async {
+    final id = item["id"];
+
+    if (isFavorite(id)) {
+      await _db.deleteBookmark(id);
+      favorites.removeWhere((fav) => fav["id"] == id);
+    } else {
+      final newItem = {
+        "id": item["id"],
+        "title": item["title"],
+        "price": item["price"],
+        "description": item["description"] ?? "",
+        "category": item["category"],
+        "image": item["image"],
+      };
+
+      await _db.addBookmark(newItem);
+      favorites.add(newItem);
+    }
+    favorites.refresh();
   }
 }

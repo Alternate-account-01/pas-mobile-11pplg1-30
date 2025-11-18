@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:pas_mobile_11_pplg_1_30/controllers/product_controller.dart';
 import 'package:pas_mobile_11_pplg_1_30/widgets/task_card.dart';
 
-
 class ProductPage extends StatelessWidget {
   ProductPage({super.key});
 
@@ -19,27 +18,28 @@ class ProductPage extends StatelessWidget {
 
         if (controller.products.isEmpty) {
           return const Center(
-            child: Text(
-              "No data found",
-              style: TextStyle(fontSize: 18),
-            ),
+            child: Text("No data found", style: TextStyle(fontSize: 18)),
           );
         }
 
-        final tableData = controller.activeTodos;
+        final items = controller.products;
 
         return RefreshIndicator(
           onRefresh: () => controller.fetchProducts(),
           child: ListView.builder(
             padding: const EdgeInsets.all(12),
-            itemCount: tableData.length,
+            itemCount: items.length,
             itemBuilder: (context, index) {
-              final item = tableData[index];
+              final item = items[index];
 
-              return ProductCard(
-                product: item,
-                onToggleFavorite: () => controller.toggleFavorite(item),
-              );
+              return Obx(() {
+                return ProductCard(
+                  product: item,
+                  isFavorite: controller.isFavorite(item.id),
+                  onToggleFavorite: () => controller.toggleFavorite(item),
+                  showDelete: false,
+                );
+              });
             },
           ),
         );

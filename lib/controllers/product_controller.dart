@@ -1,18 +1,20 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:pas_mobile_11_pplg_1_30/controllers/favorite_controller.dart';
 import 'package:pas_mobile_11_pplg_1_30/models/product.dart';
-
+import 'package:pas_mobile_11_pplg_1_30/widgets/custom_snackbar.dart';
 
 class ProductController extends GetxController {
   var isLoading = false.obs;
   var products = <TripiTropi>[].obs;
 
+  bool isFavorite(int id) {
+    return favorite.isFavorite(id);
+  }
 
-
-  List<TripiTropi> get activeTodos => products.where((t) => !t.isDone).toList();
-  List<TripiTropi> get completedTodos => products.where((t) => t.isDone).toList();
+  final favorite = Get.find<FavoriteController>();
 
   @override
   void onInit() {
@@ -20,38 +22,65 @@ class ProductController extends GetxController {
     fetchProducts();
   }
 
-  fetchProducts() async {
+  Future<void> fetchProducts() async {
     const url = "https://fakestoreapi.com/products";
 
     try {
-      isLoading.value = true;
+      isLoading(true);
 
       final response = await http.get(Uri.parse(url));
       print("status code: ${response.statusCode}");
-
 
       if (response.statusCode == 200) {
         final List data = jsonDecode(response.body);
         products.assignAll(data.map((e) => TripiTropi.fromJson(e)).toList());
       } else {
-        Get.snackbar("Failed", "Failed loading character data");
+        CustomSnackbar.show(
+          "Failed",
+          "Failed loading product data",
+          bgColor: Colors.red,
+        );
       }
     } catch (e) {
-      Get.snackbar("Error", e.toString());
-    }
-
-    isLoading.value = false;
-  }
-
-  
-    void toggleFavorite(TripiTropi product) {
-    final index = products.indexOf(product);
-    if (index != -1) {
-      products[index].isDone = !products[index].isDone;
-      products.refresh(); 
+      CustomSnackbar.show("Error", e.toString(), bgColor: Colors.red);
+    } finally {
+      isLoading(false);
     }
   }
 
-  List<TripiTropi> get favoriteProducts =>
-      products.where((product) => product.isDone).toList();
+  Map<String, dynamic> toMap(TripiTropi product) {
+    return {
+      "id": product.id,
+      "title": product.title,
+      "price": product.price,
+      "category": product.category.toString(),
+      "image": product.image,
+    };
+  }
+
+  Future<void> toggleFavorite(TripiTropi product) async {
+    try {
+      final itemMap = toMap(product);
+      await favorite.toggleFavorite(itemMap);
+
+      await favorite.loadFavorites();
+
+      if (favorite.isFavorite(product.id)) {
+        CustomSnackbar.show(
+          'Success',
+          'Added to favorite',
+          bgColor: Colors.green,
+        );
+      } else {
+        CustomSnackbar.show('Info', 'Favorite removed', bgColor: const Color.fromARGB(255, 255, 0, 0));
+      }
+    } catch (e) {
+      CustomSnackbar.show(
+        'Error',
+        'Failed toggling favorite: $e',
+        bgColor: Colors.red,
+      );
+      print("Error toggleFavorite: $e");
+    }
+  }
 }

@@ -1,4 +1,3 @@
-import 'package:pas_mobile_11_pplg_1_30/models/product.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -17,35 +16,45 @@ class DBHelper {
 
   Future<Database> _initDb() async {
     final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'contacts.db');
+    final path = join(dbPath, 'bookmark_products.db');
 
     return await openDatabase(
       path,
       version: 1,
       onCreate: (db, version) async {
-        await db.execute(
-          'CREATE TABLE contacts(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)',
-        );
+        await db.execute('''
+          CREATE TABLE bookmarks(
+            id INTEGER PRIMARY KEY,
+            title TEXT,
+            price REAL,
+            category TEXT,
+            image TEXT
+          )
+        ''');
       },
     );
   }
 
-  Future<int> insertName(String name) async {
+  Future<int> addBookmark(Map<String, dynamic> item) async {
     final client = await db;
-    return client.insert('contacts', {'name': name});
+    return await client.insert(
+      "bookmarks",
+      item,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
-  Future<List<Map<String, dynamic>>> getNames() async {
+  Future<int> deleteBookmark(int id) async {
     final client = await db;
-    return client.query('contacts', orderBy: 'id DESC');
-  }
-    Future<int> updatething(int id, TripiTropi todo) async {
-    final client = await db;
-    return client.update(
-      'todos',
-      todo.toJson(),
-      where: 'id = ?',
+    return await client.delete(
+      "bookmarks",
+      where: "id = ?",
       whereArgs: [id],
     );
+  }
+
+  Future<List<Map<String, dynamic>>> getBookmarks() async {
+    final client = await db;
+    return await client.query("bookmarks");
   }
 }

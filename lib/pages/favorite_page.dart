@@ -1,28 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:pas_mobile_11_pplg_1_30/controllers/product_controller.dart';
+import 'package:pas_mobile_11_pplg_1_30/controllers/favorite_controller.dart';
+import 'package:pas_mobile_11_pplg_1_30/models/product.dart';
 import 'package:pas_mobile_11_pplg_1_30/widgets/task_card.dart';
 
 class FavoritePage extends StatelessWidget {
   FavoritePage({super.key});
 
-  final controller = Get.find<ProductController>();
+  final favorite = Get.find<FavoriteController>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Favorites'), centerTitle: true),
       body: Obx(() {
-        final completed = controller.completedTodos;
-
-        if (completed.isEmpty) {
+        if (favorite.favorites.isEmpty) {
           return Center(
             child: Opacity(
               opacity: 0.6,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: const [
-                  Icon(Icons.bookmark_border, size: 80, color: Colors.grey),
+                  Icon(Icons.favorite_border, size: 80, color: Colors.grey),
                   SizedBox(height: 10),
                   Text('No favorites yet', style: TextStyle(fontSize: 18)),
                 ],
@@ -33,14 +31,25 @@ class FavoritePage extends StatelessWidget {
 
         return ListView.builder(
           padding: const EdgeInsets.all(12),
-          itemCount: completed.length,
+          itemCount: favorite.favorites.length,
           itemBuilder: (context, index) {
-            final item = completed[index];
+            final map = favorite.favorites[index];
+
+            final item = TripiTropi(
+              id: map["id"],
+              title: map["title"],
+              price: map["price"],
+              description: map["description"] ?? "",
+              category: Category.ELECTRONICS,
+              image: map["image"],
+              rating: Rating(rate: 0, count: 0),
+            );
 
             return ProductCard(
               product: item,
+              isFavorite: true, 
               showDelete: true,
-              onToggleFavorite: () => controller.toggleFavorite(item),
+              onToggleFavorite: () => favorite.toggleFavorite(map),
             );
           },
         );
