@@ -1,43 +1,58 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:pas_mobile_11_pplg_1_30/controllers/product_controller.dart';
 import 'package:pas_mobile_11_pplg_1_30/models/product.dart';
 
-class ProductCard extends StatelessWidget {
-  final TripiTropi product;
-  final VoidCallback onToggleFavorite;
-  final bool showDelete;
+final ProductController controller = Get.find<ProductController>();
 
-  const ProductCard({
+class Listthing extends StatelessWidget {
+  final Widget? leading;
+  final Widget? title;
+  final Widget? subtitle;
+  final List<Widget>? trailing;
+  final VoidCallback? onTap;
+  final TripiTropi? item;
+
+  const Listthing({
     super.key,
-    required this.product,
-    required this.onToggleFavorite,
-    this.showDelete = false,
+    this.leading,
+    this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.item,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.all(8.0),
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.symmetric(vertical: 8),
       child: ListTile(
-        leading: Image.network(
-          product.image,
-          width: 50,
-          height: 50,
-          fit: BoxFit.cover,
+        contentPadding: const EdgeInsets.all(16),
+        leading: leading,
+        title: title,
+        subtitle: subtitle,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: Icon(
+                item?.isDone == true ? Icons.bookmark : Icons.bookmark_border,
+                color: item?.isDone == true ? Colors.blue : Colors.grey,
+              ),
+              onPressed: () {
+                if (item != null) {
+                  // toggle the done state (flip current value)
+                  controller.toggleDone(item!, !(item!.isDone));
+                }
+              },
+            ),
+            if (trailing != null) ...trailing!,
+          ],
         ),
-        title: Text(product.title),
-        subtitle: Text(
-          "Price: \$${product.price.toStringAsFixed(2)}\n"
-          "Category: ${product.category.toString().split('.').last}",
-        ),
-        trailing: IconButton(
-          icon: Icon(
-            showDelete
-                ? Icons.delete
-                : (product.isDone ? Icons.favorite : Icons.favorite_border),
-            color: product.isDone ? Colors.red : Colors.grey,
-          ),
-          onPressed: onToggleFavorite,
-        ),
+        onTap: onTap,
       ),
     );
   }

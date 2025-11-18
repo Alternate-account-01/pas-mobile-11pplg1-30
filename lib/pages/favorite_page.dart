@@ -14,7 +14,6 @@ class FavoritePage extends StatelessWidget {
       appBar: AppBar(title: const Text('Favorites'), centerTitle: true),
       body: Obx(() {
         final completed = controller.completedTodos;
-
         if (completed.isEmpty) {
           return Center(
             child: Opacity(
@@ -36,11 +35,15 @@ class FavoritePage extends StatelessWidget {
           itemCount: completed.length,
           itemBuilder: (context, index) {
             final item = completed[index];
-
-            return ProductCard(
-              product: item,
-              showDelete: true,
-              onToggleFavorite: () => controller.toggleFavorite(item),
+            return Listthing(
+              item: item,
+              leading: Image.network(
+                item.image,
+                width: 40,
+                errorBuilder: (c, e, s) => const Icon(Icons.sports_soccer),
+              ),
+              title: Text('${item.title}. ${item.price}'),
+              subtitle: Text('Description: ${item.description}'),
             );
           },
         );
